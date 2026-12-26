@@ -1,9 +1,10 @@
 .vs/
 .vscode/
-test/
+tests/
 src/
 dist/*.js
 dist/*.js.map
 !dist/*.min.js
+!dist/*.min.js.map
 /*.*
 docs/
