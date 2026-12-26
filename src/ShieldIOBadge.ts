@@ -19,8 +19,6 @@ export abstract class ShieldIOBadge extends HTMLElement implements LifecycleCall
         this.attachShadow({mode: 'open'});
         this.img = document.createElement("img");
         this.shadowRoot?.appendChild(this.img);
-
-        this.setSrc();
     }
 
     /**
@@ -29,8 +27,15 @@ export abstract class ShieldIOBadge extends HTMLElement implements LifecycleCall
     protected abstract setSrc(): void;
 
     /** @inheritdoc */
-    public attributeChangedCallback(_: string, __: string, ___: string) {
+    public connectedCallback(): void {
         this.setSrc();
+    }
+
+    /** @inheritdoc */
+    public attributeChangedCallback(_: string, __: string, ___: string) {
+        if (this.isConnected) {
+            this.setSrc();
+        }
     }
 
     /**
@@ -81,7 +86,24 @@ export abstract class ShieldIOBadge extends HTMLElement implements LifecycleCall
      * Sets the source of the inner {@link HTMLImageElement}.
      */
     protected set imgSrc(v: string) {
-        this.img.src = v;
+        if (v) {
+            this.img.src = v;
+        } else {
+            this.img.removeAttribute("src");
+        }
+    }
+
+    /**
+     * Gets the alternative text of the inner {@link HTMLImageElement}.
+     */
+    protected get imgAlt() : string {
+        return this.img.alt;
+    }
+    /**
+     * Sets the alternative text of the inner {@link HTMLImageElement}.
+     */
+    protected set imgAlt(v: string) {
+        this.img.alt = v;
     }
 
     /**
@@ -94,7 +116,6 @@ export abstract class ShieldIOBadge extends HTMLElement implements LifecycleCall
      * Sets the left-hand-side text. To use default set to null.
      */
     public set label(v : string | null) {
-        this.img.alt = v || "";
         if (v) {
             this.setAttribute("label", v);
         } else {
@@ -176,9 +197,12 @@ export abstract class ShieldIOBadge extends HTMLElement implements LifecycleCall
      * Gets the horizontal space for the logo.
      */
     public get logoWidth() : number | null {
-        var lw = this.getAttribute("logowidth");
+        const lw = this.getAttribute("logowidth");
         if (lw) {
-            return parseInt(lw, 10);
+            const parsed = parseInt(lw, 10);
+            if (!Number.isNaN(parsed) && parsed > 0) {
+                return parsed;
+            }
         }
         return null;
     }
@@ -186,7 +210,7 @@ export abstract class ShieldIOBadge extends HTMLElement implements LifecycleCall
      * Sets the horizontal space for the logo.
      */
     public set logoWidth(v : number | null) {
-        if (v) {
+        if (v !== null && !Number.isNaN(v) && v > 0) {
             this.setAttribute("logowidth", v.toString());
         } else {
             this.removeAttribute("logowidth");

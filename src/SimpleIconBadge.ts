@@ -34,16 +34,14 @@ export class SimpleIconBadge extends HTMLElement implements LifecycleCallbacks {
         this.attachShadow({mode: 'open'});
         this.img = document.createElement("img");
         this.shadowRoot?.appendChild(this.img);
-
-        this.setSrc();
     }
 
     /**
      * Set the Shield.io source.
      */
     private setSrc(): void {
-        let icon: SimpleIcon | null = null;
-        if (this.logo && (icon = icons[this.logo])) {
+        if (this.logo && Object.prototype.hasOwnProperty.call(icons, this.logo)) {
+            const icon: SimpleIcon = icons[this.logo];
             const srcPath: string[] = [];
             srcPath.push(
                 "label=",
@@ -54,9 +52,9 @@ export class SimpleIconBadge extends HTMLElement implements LifecycleCallbacks {
                 srcPath.push(
                     "color=" + encodeURIComponent(icon.hex),
                     "logoColor=" + (isLight(
-                        parseInt(icon.hex.substr(0, 2), 16),
-                        parseInt(icon.hex.substr(2, 2), 16),
-                        parseInt(icon.hex.substr(4, 2), 16)
+                        parseInt(icon.hex.slice(0, 2), 16),
+                        parseInt(icon.hex.slice(2, 4), 16),
+                        parseInt(icon.hex.slice(4, 6), 16)
                     ) ? "000000" : "FFFFFF")
                 );
             }
@@ -66,14 +64,21 @@ export class SimpleIconBadge extends HTMLElement implements LifecycleCallbacks {
             this.img.src = "https://img.shields.io/static/v1?" + srcPath.join("&");
             this.img.alt = icon.title;
         } else {
-            this.img.src = "";
+            this.img.removeAttribute("src");
             this.img.alt = "";
         }
     }
 
     /** @inheritdoc */
-    public attributeChangedCallback(_: string, __: string, ___: string) {
+    public connectedCallback(): void {
         this.setSrc();
+    }
+
+    /** @inheritdoc */
+    public attributeChangedCallback(_: string, __: string, ___: string) {
+        if (this.isConnected) {
+            this.setSrc();
+        }
     }
 
     /**

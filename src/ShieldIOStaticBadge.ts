@@ -21,11 +21,15 @@ import { ShieldIOBadge } from './ShieldIOBadge.js'
 
     /** @inheritdoc */
     protected setSrc(): void {
-        const srcPath: string[] = [...this.srcParameters];
         if (this.message) {
+            const srcPath: string[] = [...this.srcParameters];
             srcPath.push("message=" + encodeURIComponent(this.message));
+            this.imgSrc = "https://img.shields.io/static/v1?" + srcPath.join("&");
+            this.imgAlt = [this.label, this.message].filter(Boolean).join(": ");
+        } else {
+            this.imgSrc = "";
+            this.imgAlt = "";
         }
-        this.imgSrc = "https://img.shields.io/static/v1?" + srcPath.join("&");
     }
 
     /**
