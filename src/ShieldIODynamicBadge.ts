@@ -33,15 +33,17 @@ export class ShieldIODynamicBadge extends ShieldIOBadge {
         if (this.dataQuery && this.dataType && this.dataUrl) {
             const srcPath: string[] = [...this.srcParameters];
             if (this.suffix) {
-                srcPath.push("suffic=" + encodeURIComponent(this.suffix));
+                srcPath.push("suffix=" + encodeURIComponent(this.suffix));
             }
             if (this.prefix) {
                 srcPath.push("prefix=" + encodeURIComponent(this.prefix));
             }
             srcPath.push("url=" + encodeURIComponent(this.dataUrl), "query=" + encodeURIComponent(this.dataQuery));
             this.imgSrc = "https://img.shields.io/badge/dynamic/" + this.dataType + "?" + srcPath.join("&");
+            this.imgAlt = this.label || "";
         } else {
             this.imgSrc = "";
+            this.imgAlt = "";
         }
     }
 
