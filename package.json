@@ -33,11 +33,12 @@
     "private": false,
     "repository": {
         "type": "git",
-        "url": "https://github.com/shmuelie/shieldsio-elements.git"
+        "url": "git+https://github.com/shmuelie/shieldsio-elements.git"
     },
     "scripts": {
         "build": "gulp build",
         "preinstall": "npx -y only-allow pnpm",
+        "prepublishOnly": "pnpm run build",
         "test": "http-server ./ -p 8008"
     },
     "type": "module",

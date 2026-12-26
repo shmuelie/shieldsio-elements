@@ -1,0 +1,94 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Optional git tag to publish (e.g. v1.1.2). Defaults to the triggering ref.
+        required: false
+        type: string
+      dry_run:
+        description: Run npm publish with --dry-run instead of publishing
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Verify toolchain versions
+        run: |
+          node --version
+          npm --version
+          pnpm --version
+
+      - name: Verify tag matches package.json version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          echo "version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
+          TAG="${INPUT_TAG:-$RELEASE_TAG}"
+          if [ -n "$TAG" ]; then
+            EXPECTED="v$PKG_VERSION"
+            if [ "$TAG" != "$EXPECTED" ]; then
+              echo "::error::Tag '$TAG' does not match package.json version '$PKG_VERSION' (expected '$EXPECTED')"
+              exit 1
+            fi
+          fi
+        id: meta
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Verify unpkg import rewrite
+        env:
+          PKG_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          grep -Fq "https://unpkg.com/shieldsio-elements@${PKG_VERSION}/dist/" dist/index.min.js
+
+      - name: Publish to npm
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
+          PKG_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          ARGS=(--access public)
+          if [ "$IS_PRERELEASE" = "true" ] || [[ "$PKG_VERSION" == *-* ]]; then
+            ARGS+=(--tag next)
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            npm publish --dry-run "${ARGS[@]}"
+          else
+            npm publish --provenance "${ARGS[@]}"
+          fi
