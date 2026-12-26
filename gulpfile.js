@@ -9,21 +9,12 @@ import typedoc from 'gulp-typedoc'
 import fsa from 'fs/promises'
 import rewriteImports from 'gulp-rewrite-imports'
 import path from 'path'
+import { finished } from 'node:stream/promises'
 import * as TsMorph from 'ts-morph'
 const MorphProject = TsMorph.Project;
 const StructureKind = TsMorph.StructureKind;
 const CodeBlockWriter = TsMorph.CodeBlockWriter;
 const VariableDeclarationKind = TsMorph.VariableDeclarationKind;
-
-/** @type {{version:string}} */
-const pj = await fsa.readFile("package.json").then(jsonString => JSON.parse(jsonString));
-const unpkgRoot = "https://unpkg.com/shieldsio-elements@" + pj.version + "/dist/";
-/** @type {{[k:string]: string}} */
-const importMappings = {};
-for (const srcFile of await fsa.readdir("src/")) {
-    const name = path.basename(srcFile, ".ts");
-    importMappings["./" + name + ".js"] = unpkgRoot + name + ".min.js";
-}
 
 gulp.task("generate", async function () {
     /** @type {{icons:{slug?:string,title:string,source:string,hex:string}[]}} */
@@ -141,16 +132,25 @@ gulp.task("ts-build", function () {
         pipe(tsProject());
     return merge([
         result.js.
-            pipe(sourcemaps.write(".", { includeContent: false, sourceRoot: "../src" })).
+            pipe(sourcemaps.write(".", { includeContent: true, sourceRoot: "../src" })).
             pipe(gulp.dest("dist")),
         result.dts.
             pipe(gulp.dest("dist"))
     ]);
 });
 
-gulp.task("minify", function () {
-    return gulp.src("dist/*.js").
-        pipe(sourcemaps.init()).
+gulp.task("minify", async function () {
+    /** @type {{version:string}} */
+    const pj = await fsa.readFile("package.json").then(jsonString => JSON.parse(jsonString));
+    const unpkgRoot = "https://unpkg.com/shieldsio-elements@" + pj.version + "/dist/";
+    /** @type {{[k:string]: string}} */
+    const importMappings = {};
+    for (const srcFile of await fsa.readdir("src/")) {
+        const name = path.basename(srcFile, ".ts");
+        importMappings["./" + name + ".js"] = unpkgRoot + name + ".min.js";
+    }
+    const stream = gulp.src(["dist/*.js", "!dist/*.min.js"]).
+        pipe(sourcemaps.init({ loadMaps: true })).
         pipe(rewriteImports({
             noRequire: true,
             noImport: true,
@@ -159,8 +159,9 @@ gulp.task("minify", function () {
         })).
         pipe(terser()).
         pipe(rename({ extname: ".min.js" })).
-        pipe(sourcemaps.write(".", { includeContent: false, sourceRoot: "." })).
+        pipe(sourcemaps.write(".", { includeContent: true })).
         pipe(gulp.dest("dist"));
+    await finished(stream);
 });
 
 gulp.task("clean", async function () {
