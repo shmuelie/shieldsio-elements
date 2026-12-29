@@ -8,6 +8,11 @@
         "url": "https://github.com/shmuelie/shieldsio-elements/issues"
     },
     "description": "Custom HTML Elements and helpers for Shields.io",
+    "files": [
+        "dist/*.min.js",
+        "dist/*.min.js.map",
+        "dist/*.d.ts"
+    ],
     "devDependencies": {
         "gulp": "4.0.2",
         "gulp-cli": "2.3.0",
@@ -15,7 +20,6 @@
         "gulp-rewrite-imports": "1.1.0",
         "gulp-sourcemaps": "3.0.0",
         "gulp-terser": "2.1.0",
-        "gulp-typedoc": "3.0.2",
         "gulp-typescript": "5.0.1",
         "http-server": "14.1.1",
         "merge2": "1.4.1",
@@ -23,7 +27,8 @@
         "simple-icons": "13.1.0",
         "terser": "5.31.3",
         "ts-morph": "23.0.0",
-        "typedoc": "0.23.28",
+        "typedoc": "0.28.20",
+        "typedoc-plugin-markdown": "4.14.2",
         "typescript": "5.5.3"
     },
     "homepage": "https://shmuelie.github.io/shieldsio-elements/",
@@ -37,6 +42,8 @@
     },
     "scripts": {
         "build": "gulp build",
+        "docs:api": "typedoc && node scripts/generate-api-toc.mjs",
+        "docs:build": "pnpm run docs:api && dotnet docfx docs/docfx.json --warningsAsErrors",
         "preinstall": "npx -y only-allow pnpm",
         "prepublishOnly": "pnpm run build",
         "test": "http-server ./ -p 8008"

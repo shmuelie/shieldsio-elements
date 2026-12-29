@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="shieldsio-elements — Custom HTML Elements and helpers for Shields.io badges">
+  <defs>
+    <linearGradient id="se-card-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="100%" stop-color="#0A2823"/>
+    </linearGradient>
+    <linearGradient id="se-card-green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <clipPath id="se-card-pill">
+      <rect x="4" y="14" width="56" height="36" rx="9"/>
+    </clipPath>
+    <radialGradient id="se-glow" cx="85%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#se-card-bg)"/>
+  <rect width="1200" height="630" fill="url(#se-glow)"/>
+  <rect x="44" y="44" width="1112" height="542" rx="28" fill="none" stroke="#1E3A34" stroke-width="2"/>
+
+  <g transform="translate(96, 132) scale(2.1)">
+    <g clip-path="url(#se-card-pill)">
+      <rect x="4" y="14" width="26" height="36" fill="#334155"/>
+      <rect x="30" y="14" width="30" height="36" fill="url(#se-card-green)"/>
+    </g>
+    <path d="M17 24L23 26.8V32.2C23 36.2 20.5 39.2 17 40.5C13.5 39.2 11 36.2 11 32.2V26.8L17 24Z" fill="none" stroke="#E2E8F0" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M39 27L35 32L39 37" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 27L53 32L49 37" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="45.5" y1="25.5" x2="42.5" y2="38.5" stroke="#A7F3D0" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+
+  <text x="268" y="198" fill="#FFFFFF" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="64" font-weight="700" letter-spacing="-1">shieldsio-elements</text>
+  <text x="268" y="256" fill="#6EE7B7" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="28" font-weight="500">Custom HTML Elements and helpers for Shields.io badges</text>
+
+  <text x="104" y="368" fill="#CBD5E1" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="30" font-weight="400">Zero-dependency Web Components for static, dynamic JSON/XML/YAML,</text>
+  <text x="104" y="412" fill="#CBD5E1" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="30" font-weight="400">and Simple Icons badges with automatic contrast.</text>
+
+  <g transform="translate(104, 480)">
+    <rect x="0" y="0" width="320" height="48" rx="24" fill="#064E3B" stroke="#34D399" stroke-opacity="0.45"/>
+    <text x="160" y="31" text-anchor="middle" fill="#D1FAE5" font-family="Consolas, ui-monospace, monospace" font-size="19" font-weight="600">&lt;shieldio-badge&gt; · ES2020</text>
+
+    <text x="992" y="32" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="24" font-weight="500">shmuelie.github.io/shieldsio-elements</text>
+  </g>
+</svg>
