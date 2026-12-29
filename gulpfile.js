@@ -5,7 +5,6 @@ import { rimraf } from 'rimraf'
 import sourcemaps from 'gulp-sourcemaps'
 import terser from 'gulp-terser'
 import ts from 'gulp-typescript'
-import typedoc from 'gulp-typedoc'
 import fsa from 'fs/promises'
 import rewriteImports from 'gulp-rewrite-imports'
 import path from 'path'
@@ -113,16 +112,6 @@ gulp.task("generate", async function () {
         ]
     })
     await generatedProject.save();
-});
-
-gulp.task("docs", function () {
-    return gulp.src("src/index.ts").pipe(typedoc({
-        out: "docs",
-        excludeExternals: true,
-        excludePrivate: true,
-        excludeInternal: true,
-        entryPoints: ["src/index.ts"]
-    }));
 });
 
 gulp.task("ts-build", function () {

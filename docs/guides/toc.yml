@@ -1,0 +1,8 @@
+- name: Overview
+  href: index.md
+- name: Static Badges
+  href: static-badge.md
+- name: Dynamic Badges
+  href: dynamic-badge.md
+- name: Simple Icons Badges
+  href: simple-icon-badge.md
